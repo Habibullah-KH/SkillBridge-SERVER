@@ -1,7 +1,7 @@
 model User {
   id            String    @id
   name          String
-  email         String
+  email         String    @unique
   emailVerified Boolean   @default(false)
   image         String?
   createdAt     DateTime  @default(now())
@@ -19,6 +19,7 @@ model User {
   @@index([role])
   @@index([status])
   @@map("users")
+
 }
 
 model Session {
