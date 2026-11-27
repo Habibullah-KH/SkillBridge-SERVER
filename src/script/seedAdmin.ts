@@ -1,61 +1,82 @@
 import { prisma } from "../lib/prisma";
 import { UserRole } from "../middleware/auth";
 
-const seedAdmin = async () => {
-    try{
-        console.log("********** Admin Seeding Started.......");
-    const adminData = {
-      name: "AdminSaheba",
-      email: "admin5@ex.com",
-      role: UserRole.ADMIN,
-      password: "admin123",
-    };
+function requireEnv(name: string): string {
+  const value = process.env[name];
+  if (!value) {
+    throw new Error(`Missing required environment variable: ${name}`);
+  }
+  return value;
+}
+
+async function seedAdmin() {
+  try {
+    console.log("********** Admin Seeding Started.......");
+
+    const name = requireEnv("ADMIN_NAME");
+    const email = requireEnv("ADMIN_EMAIL");
+    const password = requireEnv("ADMIN_PASSWORD");
+    const appUrl = requireEnv("APP_URL");
+    const authUrl = requireEnv("BETTER_AUTH_URL");
 
     const existingUser = await prisma.user.findUnique({
-        where: {
-            email: adminData.email
-        }}
-    )
-     if (existingUser) {
-      throw new Error("user alredy exist in db!!");
+      where: { email },
+    });
+
+    // if (existingUser) {
+    //   await prisma.user.update({
+    //     where: {email},
+    //     data: {
+    //       password: password
+    //     }
+    //   })
+    // }
+
+    if(existingUser){
+      throw new Error("user alredy exist")
     }
 
-    const appUrl = process.env.APP_URL || "http://localhost:4000";
-    const authUrl = process.env.BETTER_AUTH_URL || "http://localhost:3000";
+    const headers = new Headers({
+      "Content-Type": "application/json",
+      Origin: appUrl,
+    });
 
     const signupAdmin = await fetch(`${authUrl}/api/auth/sign-up/email`, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        // Better Auth checks trusted origins for auth endpoints.
-        Origin: appUrl,
-      },
-      body: JSON.stringify(adminData),
+      headers,
+      body: JSON.stringify({
+        name,
+        email,
+        password,
+      }),
     });
 
     const responseText = await signupAdmin.text();
+
     if (!signupAdmin.ok) {
       throw new Error(
-        `Seed signup failed: ${signupAdmin.status} ${signupAdmin.statusText} - ${responseText}`,
+        `Seed signup failed: ${signupAdmin.status} ${signupAdmin.statusText} - ${responseText}`
       );
     }
 
     if(signupAdmin.ok){
-        await prisma.user.update({
-            where: {
-                email: adminData.email
-            },
-            data: {
-                emailVerified: true
-            }
-        })
-
-        console.log("email verification verified");
+      await prisma.user.update({
+        where: { email },
+        data: {
+          emailVerified: true,
+          role: UserRole.ADMIN,
+        },
+      });
     }
 
+    console.log("Email verified and ADMIN role assigned.");
     console.log("Admin seeded successfully:", responseText);
-
-    }catch(error){
-        console.log(error);
-    }
+  } catch (error) {
+    console.error("Admin seeding error:", error);
+    process.exitCode = 1;
+  } finally {
+    await prisma.$disconnect();
+  }
 }
+
+seedAdmin();
