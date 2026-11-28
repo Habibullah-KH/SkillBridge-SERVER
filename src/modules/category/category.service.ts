@@ -7,6 +7,29 @@ export interface CreateCategoryInput {
   icon: string;
 }
 
+const getAllCategory = async () =>{
+    const result = await prisma.category.findMany({
+        orderBy: {name: "asc"},
+        include: {
+            _count: {
+                select: {tutors: true}
+            }
+        }
+    })
+    return result;
+}
+
+const getCategoryById = async(id: string) => {
+    return await prisma.category.findUnique({
+        where: {id},
+        include: {
+            _count: {
+                select: {tutors: true}
+            }
+        }
+    })
+}
+
 const createCategory = async (payload: CreateCategoryInput) => {
   const result = await prisma.category.create({
     data: {
@@ -16,11 +39,12 @@ const createCategory = async (payload: CreateCategoryInput) => {
       icon: payload.icon,
     },
 });
-console.log(result);
 return result;
 };
 
 
 export const CategoryService = {
-    createCategory
+    createCategory,
+    getAllCategory,
+    getCategoryById
 }

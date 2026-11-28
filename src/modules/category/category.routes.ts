@@ -4,6 +4,11 @@ import auth, { UserRole } from '../../middleware/auth';
 
 const router = express.Router();
 
+// router.get("/", auth(UserRole.ADMIN, UserRole.TUTOR, UserRole.STUDENT), CategoryControler.getAllCategory) // i made this for login user only but it is not importent
+
+router.get("/", CategoryControler.getAllCategory)
+router.get("/:id", CategoryControler.getCategoryById)
+
 router.post("/", auth(UserRole.ADMIN), CategoryControler.createCategory)
 
 export const CategoryRouter: Router = router;

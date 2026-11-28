@@ -4,8 +4,6 @@ import type { Application } from "express";
 import { toNodeHandler } from "better-auth/node";
 import { auth as authFromLib } from "./lib/auth";
 
-import auth from "./middleware/auth";
-import { UserRole } from "./middleware/auth";
 import { authRouter } from "./modules/auth/auth.routes";
 import { CategoryRouter } from "./modules/category/category.routes";
 
@@ -22,5 +20,5 @@ app.use("/api/auth", authRouter);
 
 app.all("/api/auth/{*any}", toNodeHandler(authFromLib));
 
-app.use("/api/category", CategoryRouter)
+app.use("/api/categories", CategoryRouter)
 export default app;

@@ -1,12 +1,52 @@
 import type { Request, Response } from "express";
 import { CategoryService } from "./category.service";
 
+const getAllCategory = async (req: Request, res: Response) => {
+  try {
+    const result = await CategoryService.getAllCategory();
+    res.status(200).json({
+      success: true,
+      data: result,
+    });
+  } catch (error) {
+    console.error("Error creating category:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Failed to get category",
+    });
+  }
+};
+
+const getCategoryById = async (req: Request, res: Response) => {
+  try {
+    const category = await CategoryService.getCategoryById(req.params.id as string);
+    if (!category) {
+      return res.status(404).json({
+        success: false,
+        message: "Category not found",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Category retrieved successfully",
+      data: category,
+    });
+  } catch (error) {
+    console.error("Error creating category:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Failed to get category",
+    });
+  }
+};
+
 const createCategory = async (req: Request, res: Response) => {
   try {
     if (!req.user) {
       return res.status(403).json({
         success: false,
-        error: "unauthorized"
+        error: "unauthorized",
       });
     }
     const { name, slug, description, icon } = req.body;
@@ -44,5 +84,7 @@ const createCategory = async (req: Request, res: Response) => {
 };
 
 export const CategoryControler = {
-    createCategory
-}
+  createCategory,
+  getAllCategory,
+  getCategoryById
+};
