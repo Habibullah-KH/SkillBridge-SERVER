@@ -7,6 +7,7 @@ import { auth as authFromLib } from "./lib/auth";
 import auth from "./middleware/auth";
 import { UserRole } from "./middleware/auth";
 import { authRouter } from "./modules/auth/auth.routes";
+import { CategoryRouter } from "./modules/category/category.routes";
 
 const app: Application = express();
 
@@ -21,9 +22,5 @@ app.use("/api/auth", authRouter);
 
 app.all("/api/auth/{*any}", toNodeHandler(authFromLib));
 
-app.use("/", auth(UserRole.STUDENT), (req, res) => {
-  console.log("apple");
-  res.send("apple run");
-});
-
+app.use("/api/category", CategoryRouter)
 export default app;
