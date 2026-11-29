@@ -43,8 +43,16 @@ return result;
 };
 
 
+const deleteCategory = async(id: string) => {
+    return await prisma.category.delete({
+        where: {id}
+    })
+}
+
+
 export const CategoryService = {
-    createCategory,
     getAllCategory,
-    getCategoryById
+    getCategoryById,
+    createCategory,
+    deleteCategory
 }

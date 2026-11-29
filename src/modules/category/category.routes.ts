@@ -11,6 +11,8 @@ router.get("/:id", CategoryControler.getCategoryById)
 
 router.post("/", auth(UserRole.ADMIN), CategoryControler.createCategory)
 
+router.delete("/:id", auth(UserRole.ADMIN), CategoryControler.deleteCategory)
+
 export const CategoryRouter: Router = router;
 
 

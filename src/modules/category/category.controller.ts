@@ -19,7 +19,9 @@ const getAllCategory = async (req: Request, res: Response) => {
 
 const getCategoryById = async (req: Request, res: Response) => {
   try {
-    const category = await CategoryService.getCategoryById(req.params.id as string);
+    const category = await CategoryService.getCategoryById(
+      req.params.id as string,
+    );
     if (!category) {
       return res.status(404).json({
         success: false,
@@ -83,8 +85,33 @@ const createCategory = async (req: Request, res: Response) => {
   }
 };
 
+const deleteCategory = async (req: Request, res: Response) => {
+  try {
+    if (!req.user) {
+      return res.status(403).json({
+        success: false,
+        error: "unauthorized",
+      });
+    }
+
+    const result = await CategoryService.deleteCategory(req.params.id as string);
+    return res.status(200).json({
+        success: true,
+        message: "category deleted successfuly",
+        data: result
+    })
+  } catch (error) {
+    console.log("Error to delete category :", error);
+    return res.status(500).json({
+      success: false,
+      message: "Faild to delete category",
+    });
+  }
+};
+
 export const CategoryControler = {
   createCategory,
   getAllCategory,
-  getCategoryById
+  getCategoryById,
+  deleteCategory,
 };
