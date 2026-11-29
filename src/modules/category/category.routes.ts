@@ -13,6 +13,8 @@ router.post("/", auth(UserRole.ADMIN), CategoryControler.createCategory)
 
 router.delete("/:id", auth(UserRole.ADMIN), CategoryControler.deleteCategory)
 
+router.patch("/:id", auth(UserRole.ADMIN), CategoryControler.updateCategory)
+
 export const CategoryRouter: Router = router;
 
 

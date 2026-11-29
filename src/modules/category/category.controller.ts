@@ -109,9 +109,39 @@ const deleteCategory = async (req: Request, res: Response) => {
   }
 };
 
+const updateCategory = async(req: Request, res: Response) => {
+    try {
+    const updated = await CategoryService.updateCategory(req.params.id as string, req.body);
+    return res.status(200).json({
+      success: true,
+      message: "Category updated successfully",
+      data: updated,
+    });
+  } catch (error: any) {
+    if (error?.code === "P2025") {
+      return res.status(404).json({
+        success: false,
+        message: "Category not found",
+      });
+    }
+    if (error?.code === "P2002") {
+      return res.status(409).json({
+        success: false,
+        message: "Another category already uses that name or slug",
+      });
+    }
+    console.error("Error updating category:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Failed to update category",
+    });
+  }
+}
+
 export const CategoryControler = {
   createCategory,
   getAllCategory,
   getCategoryById,
   deleteCategory,
+  updateCategory
 };
