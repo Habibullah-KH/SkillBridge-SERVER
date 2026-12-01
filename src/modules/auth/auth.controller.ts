@@ -1,7 +1,11 @@
-import type { Request, Response } from "express";
+import type { NextFunction, Request, Response } from "express";
 import { getCurrentUserService } from "./auth.service";
 
-export const getMeController = async (req: Request, res: Response) => {
+export const getMeController = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
   try {
     const userId = req.user?.id;
 
@@ -27,10 +31,6 @@ export const getMeController = async (req: Request, res: Response) => {
       });
     }
 
-    console.error("Error in getMeController:", error);
-    return res.status(500).json({
-      success: false,
-      message: "Failed to fetch current user",
-    });
+    next(error);
   }
 };
