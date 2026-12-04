@@ -9,6 +9,9 @@ import { CategoryRouter } from "./modules/category/category.routes";
 import { tutorRouter } from "./modules/tutor/tutor.routes";
 import errorHandler from "./globalErrorHandler";
 import { notFound } from "./middleware/NotFound";
+import { bookingRouter } from "./modules/booking/booking.routes";
+import { reviewRouter } from "./modules/review/review.routes";
+import { adminRouter } from "./modules/admin/admin.routes";
 
 const app: Application = express();
 
@@ -20,12 +23,12 @@ app.use(
 );
 app.use(express.json());
 app.use("/api/auth", authRouter);
-
 app.all("/api/auth/{*any}", toNodeHandler(authFromLib));
-
 app.use("/api/categories", CategoryRouter)
-
 app.use("/api/tutors", tutorRouter)
+app.use("/api/booking", bookingRouter)
+app.use("/api/booking", reviewRouter)
+app.use("/api/admin", adminRouter);
 
 app.use(notFound)
 
