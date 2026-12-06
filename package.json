@@ -6,7 +6,9 @@
     "typecheck": "bun check",
     "test": "echo \"Error: no test specified\" && exit 1",
     "dev": "bun --watch src/server.ts",
-    "seed:admin": "bun src/script/seedAdmin.ts"
+    "seed:admin": "bun src/script/seedAdmin.ts",
+    "build": "prisma generate && tsc",
+  "vercel-build": "prisma generate"
   },
   "devDependencies": {
     "@types/bun": "latest",
