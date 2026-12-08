@@ -47,5 +47,6 @@
     "noUnusedParameters": false,
 
     "noPropertyAccessFromIndexSignature": false
-  }
+  },
+  "include": ["src/**/*"]
 }
