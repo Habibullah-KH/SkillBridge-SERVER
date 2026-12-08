@@ -1,32 +1,27 @@
 import type {} from "express";
-import type { auth } from "../lib/auth";
 
-type InferredSession = typeof auth.$Infer.Session;
+export interface ExpressAuthUser {
+  id: string;
+  name?: string | null;
+  email?: string | null;
+  emailVerified?: boolean;
+  image?: string | null;
+  role?: string | null;
+  status?: string | null;
+  phone?: string | null;
+}
 
-type SessionUser = InferredSession extends { user: infer U }
-  ? Omit<U, "role" | "status" | "phone"> & {
-      role?: string | null;
-      status?: string | null;
-      phone?: string | null;
-    }
-  : {
-      id: string;
-      name?: string | null;
-      email?: string | null;
-      role?: string | null;
-      status?: string | null;
-      phone?: string | null;
-    };
-
-type SessionRecord = InferredSession extends { session: infer S }
-  ? S
-  : Record<string, unknown>;
+export interface ExpressAuthSession {
+  id?: string;
+  userId?: string;
+  expiresAt?: Date | string;
+}
 
 declare global {
   namespace Express {
     interface Request {
-      user?: SessionUser;
-      session?: SessionRecord;
+      user?: ExpressAuthUser;
+      session?: ExpressAuthSession;
     }
   }
 }
