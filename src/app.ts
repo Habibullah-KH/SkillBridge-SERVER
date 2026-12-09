@@ -12,7 +12,7 @@ import { notFound } from "./middleware/NotFound";
 import { bookingRouter } from "./modules/booking/booking.routes";
 import { reviewRouter } from "./modules/review/review.routes";
 import { adminRouter } from "./modules/admin/admin.routes";
-
+/// <reference path="./types/express.d.ts" />
 const app: Application = express();
 
 app.use(
