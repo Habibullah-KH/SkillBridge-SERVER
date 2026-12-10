@@ -8,7 +8,8 @@
     "dev": "bun --watch src/server.ts",
     "seed:admin": "bun src/script/seedAdmin.ts",
     "build": "prisma generate && tsc",
-    "vercel-build": "prisma generate"
+    "vercel-build": "prisma generate",
+    "postinstall": "prisma generate --config prisma7.config.ts"
   },
   "devDependencies": {
     "@types/bun": "^1.4.5",
