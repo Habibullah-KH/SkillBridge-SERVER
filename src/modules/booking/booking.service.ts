@@ -1,5 +1,5 @@
-import { prisma } from "../../lib/prisma";
-import { UserRole } from "../../middleware/auth";
+import { prisma } from "../../lib/prisma.js";
+import { UserRole } from "../../middleware/auth.js";
 
 export interface CreateBookingInput {
   tutorId: string; 

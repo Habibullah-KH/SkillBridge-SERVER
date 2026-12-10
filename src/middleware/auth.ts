@@ -1,5 +1,5 @@
 import type { NextFunction, Request, Response } from "express";
-import { auth as authFromLib } from "../lib/auth";
+import { auth as authFromLib } from "../lib/auth.js";
 import { fromNodeHeaders } from "better-auth/node";
 
 export enum UserRole {

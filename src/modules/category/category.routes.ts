@@ -1,6 +1,6 @@
 import express, { Router } from 'express';
-import { CategoryControler } from './category.controller';
-import auth, { UserRole } from '../../middleware/auth';
+import { CategoryControler } from './category.controller.js';
+import auth, { UserRole } from '../../middleware/auth.js';
 
 const router = express.Router();
 

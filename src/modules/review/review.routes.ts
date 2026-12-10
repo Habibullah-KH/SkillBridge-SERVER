@@ -1,6 +1,6 @@
 import { Router } from "express";
-import auth, { UserRole } from "../../middleware/auth";
-import { ReviewController } from "./review.controller";
+import auth, { UserRole } from "../../middleware/auth.js";
+import { ReviewController } from "./review.controller.js";
 
 // Mounted at /api/reviews
 export const reviewRouter = Router();

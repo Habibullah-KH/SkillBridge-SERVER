@@ -1,5 +1,5 @@
 import type { NextFunction, Request, Response } from "express";
-import { getCurrentUserService } from "./auth.service";
+import { getCurrentUserService } from "./auth.service.js";
 
 export const getMeController = async (
   req: Request,

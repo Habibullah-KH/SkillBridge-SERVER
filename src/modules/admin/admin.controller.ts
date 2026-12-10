@@ -1,5 +1,5 @@
 import type { NextFunction, Request, Response } from "express";
-import { AdminService } from "./admin.service";
+import { AdminService } from "./admin.service.js";
 
 const getStats = async (_req: Request, res: Response, next: NextFunction) => {
   try {

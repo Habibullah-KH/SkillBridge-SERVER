@@ -1,6 +1,6 @@
 import express, { Router } from "express";
-import auth, { UserRole } from "../../middleware/auth";
-import { TutorProfileController } from "./tutor.controller";
+import auth, { UserRole } from "../../middleware/auth.js";
+import { TutorProfileController } from "./tutor.controller.js";
 
 const router = express.Router();
 

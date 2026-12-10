@@ -1,19 +1,19 @@
-/// <reference path="./types/express.d.ts" />
+/// /<reference path="./types/express.d.ts" />
 
 import cors from "cors";
 import express from "express";
 import type { Application } from "express";
 import { toNodeHandler } from "better-auth/node";
-import { auth as authFromLib } from "./lib/auth";
+import { auth as authFromLib } from "./lib/auth.js";
 
-import { authRouter } from "./modules/auth/auth.routes";
-import { CategoryRouter } from "./modules/category/category.routes";
-import { tutorRouter } from "./modules/tutor/tutor.routes";
-import errorHandler from "./globalErrorHandler";
-import { notFound } from "./middleware/NotFound";
-import { bookingRouter } from "./modules/booking/booking.routes";
-import { reviewRouter } from "./modules/review/review.routes";
-import { adminRouter } from "./modules/admin/admin.routes";
+import { authRouter } from "./modules/auth/auth.routes.js";
+import { CategoryRouter } from "./modules/category/category.routes.js";
+import { tutorRouter } from "./modules/tutor/tutor.routes.js";
+import errorHandler from "./globalErrorHandler.js";
+import { notFound } from "./middleware/NotFound.js";
+import { bookingRouter } from "./modules/booking/booking.routes.js";
+import { reviewRouter } from "./modules/review/review.routes.js";
+import { adminRouter } from "./modules/admin/admin.routes.js";
 const app: Application = express();
 
 app.use(

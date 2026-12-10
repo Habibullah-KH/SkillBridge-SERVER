@@ -1,5 +1,5 @@
-import { prisma } from "../lib/prisma";
-import { UserRole } from "../middleware/auth";
+import { prisma } from "../lib/prisma.js";
+import { UserRole } from "../middleware/auth.js";
 
 function requireEnv(name: string): string {
   const value = process.env[name];

@@ -1,5 +1,5 @@
 import type { NextFunction, Request, Response } from "express";
-import { TutorProfileService } from "./tutor.service";
+import { TutorProfileService } from "./tutor.service.js";
 
 const getAllTutors = async (
   req: Request,
