@@ -29,13 +29,13 @@ export interface AvailabilitySlot {
 }
 
 const VALID_DAYS = new Set([
-  "Sunday",
-  "Monday",
-  "Tuesday",
-  "Wednesday",
-  "Thursday",
-  "Friday",
-  "Saturday",
+  "MONDAY",
+  "TUESDAY",
+  "WEDNESDAY",
+  "THURSDAY",
+  "FRIDAY",
+  "SATURDAY",
+  "SUNDAY",
 ]);
 
 const getAllTutors = async (query: GetAllTutorsQuery = {}) => {
@@ -208,7 +208,6 @@ export const tutorAvailability = async (
       .toUpperCase();
     const startTime = String(slot.startTime ?? "").trim();
     const endTime = String(slot.endTime ?? "").trim();
-
     if (!VALID_DAYS.has(normalizedDay)) {
       throw new Error("INVALID_DAY");
     }
