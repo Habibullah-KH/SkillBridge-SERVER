@@ -139,8 +139,8 @@ const deleteTutorProfile = async (
       });
     }
     next(error);
-  }
-};
+  }};
+
 const tutorAvailability = async (
   req: Request,
   res: Response,
@@ -148,9 +148,11 @@ const tutorAvailability = async (
 ) => {
   try {
     const userId = req.user!.id;
-    const { availability } = req.body;
+    const rawSlots = Array.isArray(req.body)
+      ? req.body
+      : req.body?.availability;
 
-    if (!Array.isArray(availability)) {
+    if (!Array.isArray(rawSlots)) {
       return res.status(400).json({
         success: false,
         message: "'availability' must be an array of time slots",
@@ -159,7 +161,7 @@ const tutorAvailability = async (
 
     const updatedProfile = await TutorProfileService.tutorAvailability(
       userId,
-      availability,
+      rawSlots,
     );
 
     return res.status(200).json({
