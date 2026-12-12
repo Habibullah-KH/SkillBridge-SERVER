@@ -1,4 +1,5 @@
 import { prisma } from "../../lib/prisma.js";
+import { Prisma } from "../../../generated/prisma/client.js";
 
 export interface UpsertTutorProfileInput {
   categoryId: string;
@@ -23,8 +24,8 @@ export interface GetAllTutorsQuery {
 
 export interface AvailabilitySlot {
   day: string;
-  startTime: string;
-  endTime: string;
+  startTime: string; // "HH:mm"
+  endTime: string; // "HH:mm"
 }
 
 const VALID_DAYS = new Set([
@@ -180,44 +181,52 @@ const upsertTutorProfile = async (
     },
   });
 };
-
-function timeToMinutes(time: string): number | null {
-  const match = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(time.trim());
+function parseTimeToMinutes(timeStr: string): number | null {
+  if (typeof timeStr !== "string") return null;
+  const match = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(timeStr.trim());
   if (!match) return null;
   return Number(match[1]) * 60 + Number(match[2]);
 }
-const tutorAvailability = async (
+
+export const tutorAvailability = async (
   userId: string,
-  availability: AvailabilitySlot[],
+  input: AvailabilitySlot[] | { availability: AvailabilitySlot[] },
 ) => {
-  if (!Array.isArray(availability)) {
+  const rawSlots = Array.isArray(input) ? input : input?.availability;
+
+  if (!Array.isArray(rawSlots)) {
     throw new Error("INVALID_AVAILABILITY_FORMAT");
   }
 
-  const normalizedSlots = availability.map((slot) => {
+  const normalizedSlots: AvailabilitySlot[] = rawSlots.map((slot) => {
     if (!slot || typeof slot !== "object") {
       throw new Error("INVALID_AVAILABILITY_SLOT");
     }
 
-    const day = String(slot.day ?? "").trim();
+    const normalizedDay = String(slot.day ?? "")
+      .trim()
+      .toUpperCase();
     const startTime = String(slot.startTime ?? "").trim();
     const endTime = String(slot.endTime ?? "").trim();
 
-    if (!VALID_DAYS.has(day)) {
+    if (!VALID_DAYS.has(normalizedDay)) {
       throw new Error("INVALID_DAY");
     }
 
-    const startMin = timeToMinutes(startTime);
-    const endMin = timeToMinutes(endTime);
+    const startMin = parseTimeToMinutes(startTime);
+    const endMin = parseTimeToMinutes(endTime);
 
     if (startMin === null || endMin === null || endMin <= startMin) {
       throw new Error("INVALID_TIME_RANGE");
     }
 
-    return { day, startTime, endTime };
+    return {
+      day: normalizedDay,
+      startTime,
+      endTime,
+    };
   });
 
-  // Ensure the tutor profile exists before updating availability
   const existingProfile = await prisma.tutorProfile.findUnique({
     where: { userId },
     select: { id: true },
@@ -227,10 +236,18 @@ const tutorAvailability = async (
     throw new Error("TUTOR_PROFILE_NOT_FOUND");
   }
 
+  const jsonAvailability: Prisma.InputJsonValue = normalizedSlots.map(
+    (slot) => ({
+      day: slot.day,
+      startTime: slot.startTime,
+      endTime: slot.endTime,
+    }),
+  );
+
   return prisma.tutorProfile.update({
     where: { userId },
     data: {
-      availability: normalizedSlots,
+      availability: jsonAvailability,
     },
     include: {
       category: true,
@@ -245,7 +262,6 @@ const tutorAvailability = async (
     },
   });
 };
-
 const getTutorById = async (id: string) => {
   return prisma.tutorProfile.findUnique({
     where: { id },
@@ -294,5 +310,5 @@ export const TutorProfileService = {
   deleteTutorProfile,
   getTutorById,
   getAllTutors,
-  tutorAvailability
+  tutorAvailability,
 };
