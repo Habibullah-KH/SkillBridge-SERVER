@@ -261,9 +261,9 @@ export const tutorAvailability = async (
     },
   });
 };
-const getTutorById = async (id: string) => {
+const getTutorById = async (userId: string) => {
   return prisma.tutorProfile.findUnique({
-    where: { id },
+    where: { userId },
     include: {
       category: true,
       user: {

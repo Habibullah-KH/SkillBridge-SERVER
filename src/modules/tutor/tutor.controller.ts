@@ -25,7 +25,7 @@ const getTutorById = async (
   next: NextFunction,
 ) => {
   try {
-    const tutor = await TutorProfileService.getTutorById(req.params.id as string);
+    const tutor = await TutorProfileService.getTutorById(req.params.userId as string);
     if (!tutor || tutor.user?.status === "BANNED") {
       return res.status(404).json({
         success: false,

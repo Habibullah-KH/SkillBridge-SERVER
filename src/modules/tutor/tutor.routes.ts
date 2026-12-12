@@ -5,7 +5,7 @@ import { TutorProfileController } from "./tutor.controller.js";
 const router = express.Router();
 
 router.get("/", TutorProfileController.getAllTutors);
-router.get("/:id", TutorProfileController.getTutorById);
+router.get("/:userId", TutorProfileController.getTutorById);
 
 router.put(
   "/profile",
