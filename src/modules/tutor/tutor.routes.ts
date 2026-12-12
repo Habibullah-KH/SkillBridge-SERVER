@@ -13,6 +13,12 @@ router.put(
   TutorProfileController.upsertTutorProfile,
 );
 
+router.put(
+  "/availability",
+  auth(UserRole.TUTOR),
+  TutorProfileController.tutorAvailability,
+);
+
 router.patch(
   "/:id/featured",
   auth(UserRole.ADMIN),

@@ -141,11 +141,64 @@ const deleteTutorProfile = async (
     next(error);
   }
 };
+const tutorAvailability = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const userId = req.user!.id;
+    const { availability } = req.body;
 
+    if (!Array.isArray(availability)) {
+      return res.status(400).json({
+        success: false,
+        message: "'availability' must be an array of time slots",
+      });
+    }
+
+    const updatedProfile = await TutorProfileService.tutorAvailability(
+      userId,
+      availability,
+    );
+
+    return res.status(200).json({
+      success: true,
+      message: "Tutor availability updated successfully",
+      data: updatedProfile,
+    });
+  } catch (error: any) {
+    if (error instanceof Error) {
+      if (
+        [
+          "INVALID_AVAILABILITY_FORMAT",
+          "INVALID_AVAILABILITY_SLOT",
+          "INVALID_DAY",
+          "INVALID_TIME_RANGE",
+        ].includes(error.message)
+      ) {
+        return res.status(400).json({
+          success: false,
+          message: `Invalid availability slot: ${error.message}`,
+        });
+      }
+
+      if (error.message === "TUTOR_PROFILE_NOT_FOUND") {
+        return res.status(404).json({
+          success: false,
+          message: "Create a tutor profile first before setting availability",
+        });
+      }
+    }
+
+    next(error);
+  }
+};
 export const TutorProfileController = {
   getAllTutors,
   getTutorById,
   upsertTutorProfile,
   toggleFeaturedTutor,
   deleteTutorProfile,
+  tutorAvailability
 };

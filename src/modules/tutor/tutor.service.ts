@@ -21,6 +21,22 @@ export interface GetAllTutorsQuery {
   limit?: string | number;
 }
 
+export interface AvailabilitySlot {
+  day: string;
+  startTime: string;
+  endTime: string;
+}
+
+const VALID_DAYS = new Set([
+  "Sunday",
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+]);
+
 const getAllTutors = async (query: GetAllTutorsQuery = {}) => {
   const page = Math.max(1, Number(query.page) || 1);
   const limit = Math.min(50, Math.max(1, Number(query.limit) || 10));
@@ -135,7 +151,7 @@ const getAllTutors = async (query: GetAllTutorsQuery = {}) => {
 
 const upsertTutorProfile = async (
   userId: string,
-  payload: UpsertTutorProfileInput
+  payload: UpsertTutorProfileInput,
 ) => {
   return prisma.tutorProfile.upsert({
     where: { userId },
@@ -160,6 +176,71 @@ const upsertTutorProfile = async (
       category: true,
       user: {
         select: { id: true, name: true, email: true, image: true, role: true },
+      },
+    },
+  });
+};
+
+function timeToMinutes(time: string): number | null {
+  const match = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(time.trim());
+  if (!match) return null;
+  return Number(match[1]) * 60 + Number(match[2]);
+}
+const tutorAvailability = async (
+  userId: string,
+  availability: AvailabilitySlot[],
+) => {
+  if (!Array.isArray(availability)) {
+    throw new Error("INVALID_AVAILABILITY_FORMAT");
+  }
+
+  const normalizedSlots = availability.map((slot) => {
+    if (!slot || typeof slot !== "object") {
+      throw new Error("INVALID_AVAILABILITY_SLOT");
+    }
+
+    const day = String(slot.day ?? "").trim();
+    const startTime = String(slot.startTime ?? "").trim();
+    const endTime = String(slot.endTime ?? "").trim();
+
+    if (!VALID_DAYS.has(day)) {
+      throw new Error("INVALID_DAY");
+    }
+
+    const startMin = timeToMinutes(startTime);
+    const endMin = timeToMinutes(endTime);
+
+    if (startMin === null || endMin === null || endMin <= startMin) {
+      throw new Error("INVALID_TIME_RANGE");
+    }
+
+    return { day, startTime, endTime };
+  });
+
+  // Ensure the tutor profile exists before updating availability
+  const existingProfile = await prisma.tutorProfile.findUnique({
+    where: { userId },
+    select: { id: true },
+  });
+
+  if (!existingProfile) {
+    throw new Error("TUTOR_PROFILE_NOT_FOUND");
+  }
+
+  return prisma.tutorProfile.update({
+    where: { userId },
+    data: {
+      availability: normalizedSlots,
+    },
+    include: {
+      category: true,
+      user: {
+        select: {
+          id: true,
+          name: true,
+          image: true,
+          role: true,
+        },
       },
     },
   });
@@ -193,7 +274,7 @@ const getTutorById = async (id: string) => {
 
 const toggleFeaturedTutor = async (
   tutorProfileId: string,
-  isFeatured: boolean
+  isFeatured: boolean,
 ) => {
   return prisma.tutorProfile.update({
     where: { id: tutorProfileId },
@@ -208,9 +289,10 @@ const deleteTutorProfile = async (tutorProfileId: string) => {
 };
 
 export const TutorProfileService = {
-upsertTutorProfile,
-toggleFeaturedTutor,
-deleteTutorProfile,
-getTutorById,
-getAllTutors
-}
+  upsertTutorProfile,
+  toggleFeaturedTutor,
+  deleteTutorProfile,
+  getTutorById,
+  getAllTutors,
+  tutorAvailability
+};
