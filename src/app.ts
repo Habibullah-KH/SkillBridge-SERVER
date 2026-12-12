@@ -26,7 +26,7 @@ app.use(express.json());
 app.use("/api/auth", authRouter);
 app.all("/api/auth/{*any}", toNodeHandler(authFromLib));
 app.use("/api/categories", CategoryRouter)
-app.use("/api/tutors", tutorRouter)
+app.use("/api/tutor", tutorRouter)
 app.use("/api/booking", bookingRouter)
 app.use("/api/booking", reviewRouter)
 app.use("/api/admin", adminRouter);
